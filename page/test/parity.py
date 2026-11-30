@@ -38,6 +38,13 @@ def data() -> dict:
     return json.loads(text[start:].rstrip().rstrip(";"))
 
 
+def pasted(setup, row: dict) -> str:
+    """What she pastes on a platform: the lines that open the plugin where its row names one (setup.plugin_text,
+    from v0.1.26), else the one text (setup.field_text)."""
+    lines = setup.plugin_text(row) if hasattr(setup, "plugin_text") else ""
+    return lines or setup.field_text(row=row)
+
+
 def built(setup, answers: dict) -> dict:
     try:
         files = setup.build(platform=answers["platform"], language=answers["language"], country=answers["country"],
@@ -46,7 +53,7 @@ def built(setup, answers: dict) -> dict:
     except setup.SetupError as exc:
         return {"ok": False, "why": str(exc)}
     part = files[setup.PART]
-    field = setup.field_text(row=setup.platforms()[answers["platform"]])
+    field = pasted(setup, setup.platforms()[answers["platform"]])
     return {"ok": True, "part": part, "first": setup.first_message(part),
             "settings": setup.first_message(part, setup.SETTINGS_MESSAGE),
             # as setup_run.open_issue ends the Issue: the text's and her part's fingerprints
@@ -108,6 +115,8 @@ def main(argv: list[str] | None = None) -> int:
         "release": found["release"],
         "field": setup.field_text(),
         "fields": {key: setup.field_text(row=row) for key, row in setup.platforms().items()
+                   if row.get("status") in setup.INSTALLABLE},
+        "pastes": {key: pasted(setup, row) for key, row in setup.platforms().items()
                    if row.get("status") in setup.INSTALLABLE},
         "messages": {"first": setup.FIRST_MESSAGE, "settings": setup.SETTINGS_MESSAGE},
         "answers": [built(setup, a) for a in asked["answers"]],
