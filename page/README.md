@@ -67,7 +67,9 @@ last line; a text without it — v0.1.13 — ends with the words that release's 
 `grafyla/plugin` with no GitHub account or connector (his run of 30.11.2026, the connector off). The output there says
 the plugin and Notion first — «Create and edit files» on, the plugin added and synced, Notion connected —, then the
 lines for the top of the field, above her own instructions, which stay (no copying them out, no last line of a mark:
-the lines carry none, their last one starts «5.»), then the first message. Where Claude's Russian interface was not
+the block carries none, it runs from «GRAFYLA START» to «GRAFYLA END» — engine v0.1.26, brainstorm №9), why they are
+there and what Claude says if the rules cannot be opened, how to turn Grafyla off — the plugin first, then the block —,
+then the first message. Where Claude's Russian interface was not
 seen — «Add marketplace», «Add from a repository», «Sync», «Connect», «Continue» — the page names the English and says
 so. `page/test/page.test.js` holds its order and words; parity holds the lines byte for byte (`setup.plugin_text`).
 

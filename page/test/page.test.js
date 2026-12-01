@@ -155,7 +155,7 @@ test("on Claude: the plugin and Notion first, then the lines at the top, her own
   const branch = app.slice(app.indexOf("if (row.plugin) {"), app.indexOf("return [", app.indexOf("if (row.plugin) {") + 30));
   const order = ["t.out_h", "t.two_texts", "t.english", "t.plugin_h", "t.plugin_intro", "t.plugin_files",
     "t.plugin_add(row.plugin)", "t.plugin_notion", "t.plugin_google", "t.step1_h", "`${t.step1} ${where}`",
-    "t.paste_lines", "copyBox(field, t)", "t.step2_h", "t.after }", "t.box2 }", "t.step2 }", "copyBox(firstMessage(p), t)"];
+    "t.paste_lines", "t.plugin_why", "t.plugin_off", "copyBox(field, t)", "t.step2_h", "t.after }", "t.box2 }", "t.step2 }", "copyBox(firstMessage(p), t)"];
   let at = branch.indexOf("return [");
   for (const piece of order) {
     const next = branch.indexOf(piece, at);
@@ -166,15 +166,21 @@ test("on Claude: the plugin and Notion first, then the lines at the top, her own
   assert.equal(branch.slice(at + "copyBox(firstMessage(p), t)".length, end).replace(/[\s,]/g, ""), "", "Claude: nothing after the last box");
   for (const gone of ["t.check(", "t.paste(", "t.old"]) assert.ok(!branch.includes(gone), `Claude: no «${gone}» — no GitHub, no copying her instructions out`);
   const words = {
-    en: { intro: ["no GitHub account and no GitHub connection", "only Notion"], add: ["Sync automatically", "«Added»"], lines: ["very top", "stay below them", "delete nothing", "save", "«5.»"] },
-    ru: { intro: ["ни учётная запись на GitHub, ни подключение GitHub", "только Notion"], add: ["Sync automatically", "«Добавлено»"], lines: ["в самое начало", "остаются ниже", "ничего не удаляйте", "сохраните", "«5.»"] },
-    he: { intro: ["לא צריך חשבון ב-GitHub", "רק Notion"], add: ["Sync automatically", "«Added»"], lines: ["לראש השדה", "נשארות מתחתיהן", "אל תמחקו", "שמרו", "«5.»"] },
+    en: { intro: ["no GitHub account and no GitHub connection", "only Notion"], add: ["Sync automatically", "«Added»"], lines: ["very top", "stay below them", "delete nothing", "save", "«GRAFYLA START»", "«GRAFYLA END»"],
+          why: ["safeguard, not a fault", "mail, calendar, Notion or money"], off: ["first remove the Grafyla plugin", "then delete the block"] },
+    ru: { intro: ["ни учётная запись на GitHub, ни подключение GitHub", "только Notion"], add: ["Sync automatically", "«Добавлено»"], lines: ["в самое начало", "остаются ниже", "ничего не удаляйте", "сохраните", "«GRAFYLA START»", "«GRAFYLA END»"],
+          why: ["защита, а не поломка", "почту, календарь, Notion и деньги"], off: ["сначала удалите плагин Grafyla", "потом сотрите из инструкций блок"] },
+    he: { intro: ["לא צריך חשבון ב-GitHub", "רק Notion"], add: ["Sync automatically", "«Added»"], lines: ["לראש השדה", "נשארות מתחתיהן", "אל תמחקו", "שמרו", "«GRAFYLA START»", "«GRAFYLA END»"],
+          why: ["זו הגנה, לא תקלה", "במייל, ביומן, ב-Notion ובכסף"], off: ["קודם הסירו את התוסף", "מחקו מההוראות את הבלוק"] },
   };
   for (const code of LANGS) {
     for (const w of words[code].intro) assert.ok(T[code].plugin_intro.includes(w), `${code}.plugin_intro: «${w}»`);
     const add = T[code].plugin_add("grafyla/plugin");
     for (const w of ["grafyla/plugin", ...words[code].add]) assert.ok(add.includes(w), `${code}.plugin_add: «${w}»`);
     for (const w of words[code].lines) assert.ok(T[code].paste_lines.includes(w), `${code}.paste_lines: «${w}»`);
+    for (const w of words[code].why) assert.ok(T[code].plugin_why.includes(w), `${code}.plugin_why: «${w}»`);
+    for (const w of words[code].off) assert.ok(T[code].plugin_off.includes(w), `${code}.plugin_off: «${w}»`);
+    assert.ok(T[code].plugin_off.indexOf("GRAFYLA START") > T[code].plugin_off.indexOf("Grafyla"), `${code}: the plugin first, then the block`);
     assert.ok(T[code].need[1].includes("Claude") && T[code].need[1].includes("GitHub"), `${code}: «Before you start» says Claude needs no GitHub`);
   }
   const rows = Object.entries(DATA.platforms).filter(([, row]) => row.plugin);
@@ -182,7 +188,8 @@ test("on Claude: the plugin and Notion first, then the lines at the top, her own
   for (const [k, row] of rows) {
     const lines = pasteText(DATA, k);
     assert.equal(lines, row.lines.replace(/^\n+|\n+$/g, ""));
-    assert.ok(lines.startsWith("1. ") && lastLine(lines).startsWith("5. "), `${k}: five lines, the last one «5.»`);
+    assert.ok(lines.startsWith("GRAFYLA START. For the user:") && lastLine(lines) === "GRAFYLA END.", `${k}: the block, from GRAFYLA START to GRAFYLA END`);
+    assert.equal(lines.split("\n").filter((l) => /^[1-5]\. /.test(l)).length, 5, `${k}: five numbered lines inside the block`);
     assert.ok(length(lines) <= row.limit, `${k}: the lines fit the field`);
     assert.ok(!MARK_RE.test(lastLine(lines)), `${k}: the lines carry no mark`);
   }

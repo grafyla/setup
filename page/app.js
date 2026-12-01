@@ -289,6 +289,8 @@ function installOutput(t, a, field, p) {
       el("h3", { text: t.step1_h }),
       el("p", { text: `${t.step1} ${where}` }),
       el("p", { text: t.paste_lines }),
+      el("p", { text: t.plugin_why }),
+      el("p", { text: t.plugin_off }),
       copyBox(field, t),
       el("h3", { text: t.step2_h }),
       el("p", { text: t.after }),
