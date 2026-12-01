@@ -426,6 +426,23 @@ test("step 1 says, for every AI: the instructions field, not a chat, and save �
   for (const code of LANGS) assert.ok(T[code].where_one("X").startsWith(lead[code]), `${code}: the path is a hint`);
   // The line that the texts are English: in Russian and Hebrew only, and drawn only when there is one.
   assert.match(source("app.js"), /t\.english \? el\("p", \{ text: t\.english \}\) : null/);
+  // …and a null is never handed to append, which would write it as the word «null» (Tolik and MonsterBot, 01.12.2026).
+  const app = source("app.js");
+  assert.match(app, /out\.append\(\.\.\.settingsOutput\(t, p\)\.filter\(Boolean\)\)/);
+  assert.match(app, /out\.append\(\.\.\.installOutput\(t, a, field, p\)\.filter\(Boolean\)\)/);
+  assert.equal((app.match(/out\.append\(\.\.\./g) || []).length, 2, "no other array goes into the output unfiltered");
+});
+
+// Texts built for one set of answers never stay on the screen for another, and her answers outlive a change of
+// language in memory only (Tolik and MonsterBot, 01.12.2026).
+test("a changed answer takes the built texts away; a change of language keeps the answers", () => {
+  const app = source("app.js");
+  assert.match(app, /form\.addEventListener\("input", stale\);/);
+  assert.match(app, /form\.addEventListener\("change", stale\);/);
+  assert.match(app, /out\.replaceChildren\(el\("p", \{ class: "hint stale", text: t\.stale \}\)\)/);
+  for (const code of LANGS) assert.ok(T[code].stale && T[code].stale.length < 80, `${code}: the line that the texts are gone`);
+  assert.ok(app.indexOf("kept = { ...answers(), purpose: purpose() };") < app.indexOf("render(c);"), "kept before the page is drawn again");
+  assert.doesNotMatch(app, /localStorage|sessionStorage|indexedDB|document\.cookie/, "nothing is kept outside the page");
 });
 
 // The page is for a setup, not for how the system works (the owner's word, 26.11.2026): no word of IP addresses,

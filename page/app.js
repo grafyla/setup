@@ -12,6 +12,7 @@ const params = new URLSearchParams(location.search);
 // ?test=1 marks a run as a test — the owner's own runs carry it; anyone can set it — and the counter counts it apart.
 export const TEST = params.get("test") === "1";
 let sentOnce = false;            // one line from this page, however often she presses
+let kept = null;                 // her answers across a change of language, in memory only
 
 export function uiLanguage() {
   const asked = params.get("lang");
@@ -211,8 +212,9 @@ export function render(code) {
     error.textContent = "";
     const p = part(a);
     const field = pasteText(DATA, a.platform);
-    if (purpose() === "settings") out.append(...settingsOutput(t, p));
-    else out.append(...installOutput(t, a, field, p));
+    // A line that is not there (the English line in English) comes back as null; append would write it as «null».
+    if (purpose() === "settings") out.append(...settingsOutput(t, p).filter(Boolean));
+    else out.append(...installOutput(t, a, field, p).filter(Boolean));
     // The texts are built and shown first; the line goes after them, once from this page, and nothing waits on it.
     const asked = tell && purpose() !== "settings";
     const sendIt = asked && !sentOnce;
@@ -230,37 +232,61 @@ export function render(code) {
     }
     out.scrollIntoView({ behavior: "smooth", block: "start" });
   };
+  // Texts on the screen are for the answers they were built from: an answer changed after a build takes them away, so
+  // that a text for another AI or name is never copied (Tolik and MonsterBot, 01.12.2026, each on his own).
+  const form = el("section", {});
+  const stale = () => {
+    if (out.childNodes.length && !out.querySelector(".stale")) out.replaceChildren(el("p", { class: "hint stale", text: t.stale }));
+  };
+  form.addEventListener("input", stale);
+  form.addEventListener("change", stale);
   tellBtn.addEventListener("click", go(true));
   onlyBtn.addEventListener("click", go(false));
   buildBtn.addEventListener("click", go(false));
   showButtons();
+
+  form.append(
+    el("h2", { text: t.purpose_q }), purposes,
+    el("h2", { text: t.form_h }),
+    field(t.q_platform, platformSel),
+    field(t.q_language, languageSel),
+    el("div", { class: "field" }, el("label", { for: "work1", text: t.q_work }), ...workSels),
+    field(t.q_country, countrySel),
+    field(t.q_timezone, zoneSel),
+    field(t.q_name, nameInput, t.q_name_hint),
+    el("div", { class: "field" }, el("span", { class: "label", text: t.q_gender }), genders),
+    error,
+    el("div", { class: "buttons" }, tellBtn, onlyBtn, buildBtn),
+    note);
 
   root.append(
     languageSwitch(code, (c) => {
       const url = new URL(location.href);
       url.searchParams.set("lang", c);
       history.replaceState(null, "", url);
+      // Her answers outlive a change of language, in this page only — nothing is kept anywhere (MonsterBot, 01.12.2026).
+      kept = { ...answers(), purpose: purpose() };
       render(c);
     }),
     el("h1", { text: t.title }),
     el("p", { text: t.intro }),
     el("section", {}, el("h2", { text: t.need_h }), el("ul", {}, t.need.map((x) => el("li", { rich: x })))),
-    el("section", {},
-      el("h2", { text: t.purpose_q }), purposes,
-      el("h2", { text: t.form_h }),
-      field(t.q_platform, platformSel),
-      field(t.q_language, languageSel),
-      el("div", { class: "field" }, el("label", { for: "work1", text: t.q_work }), ...workSels),
-      field(t.q_country, countrySel),
-      field(t.q_timezone, zoneSel),
-      field(t.q_name, nameInput, t.q_name_hint),
-      el("div", { class: "field" }, el("span", { class: "label", text: t.q_gender }), genders),
-      error,
-      el("div", { class: "buttons" }, tellBtn, onlyBtn, buildBtn),
-      note),
+    form,
     out,
     el("footer", {}, el("p", { class: "hint", text: t.footer(DATA.release) })),
   );
+  if (kept) {
+    const k = kept;
+    kept = null;
+    for (const [s, v] of [[platformSel, k.platform], [languageSel, k.language], [countrySel, k.country], [zoneSel, k.timezone]]) {
+      if (v && [...s.options].some((o) => o.value === v)) s.value = v;
+    }
+    workSels.forEach((s, i) => { s.value = k.work_languages[i] || ""; });
+    nameInput.value = k.name;
+    for (const r of genders.querySelectorAll("input")) r.checked = r.value === k.gender;
+    for (const r of purposes.querySelectorAll("input")) r.checked = r.value === k.purpose;
+    showButtons();
+  }
 }
 
 function installOutput(t, a, field, p) {
