@@ -75,6 +75,7 @@ export const T = {
     build: "Build",
     buttons_note: "Both build the same texts. The first also sends Grafyla's creator one line: your AI, your language and your country, with no name. The second sends nothing.",
     settings_note: "A change of settings sends nothing.",
+    stale: "The answers changed — build the texts again.",
     err: {
       platform: "Choose your AI from the list.",
       language: "Choose your language from the list.",
@@ -160,6 +161,7 @@ export const T = {
     build: "Собрать",
     buttons_note: "Обе кнопки собирают одни и те же тексты. Первая ещё отправляет создателю Grafyla одну строку: ваш ИИ, язык и страну, без имени. Вторая не отправляет ничего.",
     settings_note: "Смена настроек ничего не отправляет.",
+    stale: "Ответы изменились — соберите тексты заново.",
     err: {
       platform: "Выберите свой ИИ из списка.",
       language: "Выберите свой язык из списка.",
@@ -245,6 +247,7 @@ export const T = {
     build: "להכין",
     buttons_note: "שני הכפתורים מכינים את אותם טקסטים. הראשון גם שולח ליוצר של Grafyla שורה אחת: ה-AI, השפה והמדינה שלכם, בלי שם. השני לא שולח כלום.",
     settings_note: "בשינוי הגדרות לא נשלח כלום ליוצר.",
+    stale: "התשובות השתנו — הכינו את הטקסטים מחדש.",
     err: {
       platform: "בחרו את ה-AI שלכם מהרשימה.",
       language: "בחרו את השפה שלכם מהרשימה.",
