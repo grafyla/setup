@@ -10,7 +10,7 @@ import { mkdtempSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { DATA } from "../data.js";
-import { part, firstMessage, fieldText, nameOk, mixedWords, length, refusal, marker } from "../build.js";
+import { part, firstMessage, fieldText, pasteText, nameOk, mixedWords, length, refusal, marker } from "../build.js";
 
 const RELEASE = process.env.RELEASE_DIR;
 const PYTHON = process.env.PYTHON || "python3";
@@ -96,6 +96,9 @@ test("every set of answers: the same refusal or the same part, messages and fing
   for (const [k, field] of Object.entries(out.fields)) {
     assert.equal(fieldText(DATA, k), field, `${k}: setup.field_text(row) — the addendum where the row asks for it`);
   }
+  for (const [k, pasted] of Object.entries(out.pastes)) {
+    assert.equal(pasteText(DATA, k), pasted, `${k}: what she pastes — setup.plugin_text(row) where the row names a plugin`);
+  }
   assert.equal(out.messages.first, DATA.messages.first);
   assert.equal(out.messages.settings, DATA.messages.settings);
   let built = 0;
@@ -113,7 +116,7 @@ test("every set of answers: the same refusal or the same part, messages and fing
     fingerprints.push([p, py.marker, a.platform]);
   });
   for (const [p, want, platform] of fingerprints) {
-    const lines = (await marker(fieldText(DATA, platform), p)).map((m) => `<!-- ${m} -->\n`).join("");
+    const lines = (await marker(pasteText(DATA, platform), p)).map((m) => `<!-- ${m} -->\n`).join("");
     assert.equal(lines, want, "field_issue.marker, as setup_run.open_issue ends the Issue");
   }
   assert.ok(built > 100, `${built} parts compared`);

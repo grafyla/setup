@@ -4,7 +4,7 @@
 
 import { DATA } from "./data.js";
 import { T, LANGS, RTL, PLACES } from "./i18n.js";
-import { refusal, part, firstMessage, fieldText, lastLine, lastWords, MARK_RE, length, marker, line } from "./build.js";
+import { refusal, part, firstMessage, pasteText, lastLine, lastWords, MARK_RE, length, marker, line } from "./build.js";
 
 export const COUNTER = "https://memory-engine-counter.memory-engine.workers.dev/e";
 
@@ -210,7 +210,7 @@ export function render(code) {
     }
     error.textContent = "";
     const p = part(a);
-    const field = fieldText(DATA, a.platform);
+    const field = pasteText(DATA, a.platform);
     if (purpose() === "settings") out.append(...settingsOutput(t, p));
     else out.append(...installOutput(t, a, field, p));
     // The texts are built and shown first; the line goes after them, once from this page, and nothing waits on it.
@@ -271,6 +271,34 @@ function installOutput(t, a, field, p) {
   // One place on every platform from v0.1.15 — the field for every chat; a release that brings a second place back
   // (`field_all`) fails page/test/page.test.js until the page has words for the choice again.
   const where = t.where_one(place(row.field));
+  // On Claude the one text comes inside the Grafyla plugin, added from its repository with no GitHub (the owner's run,
+  // 30.11.2026): its own road — the plugin and Notion first, then the lines at the top of the field, above her own
+  // instructions, which stay; so nothing of copying them out (the owner: «в зависимости от выбора человека какой ИИ
+  // он использует и дорога должна быть разной», 30.11.2026).
+  if (row.plugin) {
+    return [
+      el("h2", { text: t.out_h }),
+      el("p", { text: t.two_texts }),
+      t.english ? el("p", { text: t.english }) : null,
+      el("h3", { text: t.plugin_h }),
+      el("p", { text: t.plugin_intro }),
+      el("p", { text: t.plugin_files }),
+      el("p", { text: t.plugin_add(row.plugin) }),
+      el("p", { text: t.plugin_notion }),
+      el("p", { text: t.plugin_google }),
+      el("h3", { text: t.step1_h }),
+      el("p", { text: `${t.step1} ${where}` }),
+      el("p", { text: t.paste_lines }),
+      el("p", { text: t.plugin_why }),
+      el("p", { text: t.plugin_off }),
+      copyBox(field, t),
+      el("h3", { text: t.step2_h }),
+      el("p", { text: t.after }),
+      el("p", { text: t.box2 }),
+      el("p", { text: t.step2 }),
+      copyBox(firstMessage(p), t),
+    ];
+  }
   // Everything she is to read comes before the box it is about, and nothing after the last box: once she has
   // copied a text she goes to her AI and may not come back to this page (the owner's word, 26.11.2026). And only what
   // she needs to set it up: how the system works, what is seen by whom and what each platform can do are the site's

@@ -147,6 +147,14 @@ export function fieldText(d = DATA, platform = "") {
   return `${body}\n\n${stripNewlines(d.addendum)}\n\n${text.slice(cut + 1)}`;
 }
 
+// setup.plugin_text: on a platform whose row names a plugin (Claude, from v0.1.26) the one text comes inside the plugin,
+// and what she pastes is the lines that open it, at the top of the field, above her own instructions; elsewhere the one
+// text (fieldText). Without its outer line breaks, as the release holds it.
+export function pasteText(d = DATA, platform = "") {
+  const row = platform ? d.platforms[platform] : null;
+  return row && row.plugin ? stripNewlines(row.lines) : fieldText(d, platform);
+}
+
 export const lastLine = (field) => field.slice(field.lastIndexOf("\n") + 1);
 
 // The text's mark (CORE-16, from v0.1.14): its last line, «TEXT MARK 2.». A text without one ends with the words

@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DATA } from "../data.js";
 import { T, LANGS, PLACES } from "../i18n.js";
-import { refusal, part, firstMessage, fieldText, lastLine, lastWords, MARK_RE, nameOk, mixedWords, marker, line, doneAnswers, length } from "../build.js";
+import { refusal, part, firstMessage, fieldText, pasteText, lastLine, lastWords, MARK_RE, nameOk, mixedWords, marker, line, doneAnswers, length } from "../build.js";
 import { parse, PLATFORMS, handle } from "../../counter/src/counter.js";
 import { COUNTRIES } from "../../counter/src/countries.js";
 import { LANGUAGES, ALIASES } from "../../counter/src/languages.js";
@@ -145,6 +145,55 @@ test("the page shows what she gets with nothing after the last box: the two text
   const end = out.indexOf("];", at);
   assert.equal(out.slice(at + "copyBox(firstMessage(p), t)".length, end).replace(/[\s,]/g, ""), "",
     "nothing after the first message's box: she may not come back to read it");
+});
+
+// Claude's road (the owner, 30.11.2026: «в зависимости от выбора человека какой ИИ он использует и дорога должна быть
+// разной»): the one text comes inside the Grafyla plugin, added with no GitHub; the plugin and Notion first, then the
+// lines at the top of the field, above her own instructions, which stay — and nothing after the last box.
+test("on Claude: the plugin and Notion first, then the lines at the top, her own instructions kept; nothing after the last box", () => {
+  const app = source("app.js");
+  const branch = app.slice(app.indexOf("if (row.plugin) {"), app.indexOf("return [", app.indexOf("if (row.plugin) {") + 30));
+  const order = ["t.out_h", "t.two_texts", "t.english", "t.plugin_h", "t.plugin_intro", "t.plugin_files",
+    "t.plugin_add(row.plugin)", "t.plugin_notion", "t.plugin_google", "t.step1_h", "`${t.step1} ${where}`",
+    "t.paste_lines", "t.plugin_why", "t.plugin_off", "copyBox(field, t)", "t.step2_h", "t.after }", "t.box2 }", "t.step2 }", "copyBox(firstMessage(p), t)"];
+  let at = branch.indexOf("return [");
+  for (const piece of order) {
+    const next = branch.indexOf(piece, at);
+    assert.ok(next > at, `Claude: «${piece}» is not there, or not after the piece before it`);
+    at = next;
+  }
+  const end = branch.indexOf("];", at);
+  assert.equal(branch.slice(at + "copyBox(firstMessage(p), t)".length, end).replace(/[\s,]/g, ""), "", "Claude: nothing after the last box");
+  for (const gone of ["t.check(", "t.paste(", "t.old"]) assert.ok(!branch.includes(gone), `Claude: no «${gone}» — no GitHub, no copying her instructions out`);
+  const words = {
+    en: { intro: ["no GitHub account and no GitHub connection", "only Notion"], add: ["Sync automatically", "«Added»"], lines: ["very top", "stay below them", "delete nothing", "save", "«GRAFYLA START»", "«GRAFYLA END»"],
+          why: ["safeguard, not a fault", "mail, calendar, Notion or money"], off: ["first remove the Grafyla plugin", "then delete the block"] },
+    ru: { intro: ["ни учётная запись на GitHub, ни подключение GitHub", "только Notion"], add: ["Sync automatically", "«Добавлено»"], lines: ["в самое начало", "остаются ниже", "ничего не удаляйте", "сохраните", "«GRAFYLA START»", "«GRAFYLA END»"],
+          why: ["защита, а не поломка", "почту, календарь, Notion и деньги"], off: ["сначала удалите плагин Grafyla", "потом сотрите из инструкций блок"] },
+    he: { intro: ["לא צריך חשבון ב-GitHub", "רק Notion"], add: ["Sync automatically", "«Added»"], lines: ["לראש השדה", "נשארות מתחתיהן", "אל תמחקו", "שמרו", "«GRAFYLA START»", "«GRAFYLA END»"],
+          why: ["זו הגנה, לא תקלה", "במייל, ביומן, ב-Notion ובכסף"], off: ["קודם הסירו את התוסף", "מחקו מההוראות את הבלוק"] },
+  };
+  for (const code of LANGS) {
+    for (const w of words[code].intro) assert.ok(T[code].plugin_intro.includes(w), `${code}.plugin_intro: «${w}»`);
+    const add = T[code].plugin_add("grafyla/plugin");
+    for (const w of ["grafyla/plugin", ...words[code].add]) assert.ok(add.includes(w), `${code}.plugin_add: «${w}»`);
+    for (const w of words[code].lines) assert.ok(T[code].paste_lines.includes(w), `${code}.paste_lines: «${w}»`);
+    for (const w of words[code].why) assert.ok(T[code].plugin_why.includes(w), `${code}.plugin_why: «${w}»`);
+    for (const w of words[code].off) assert.ok(T[code].plugin_off.includes(w), `${code}.plugin_off: «${w}»`);
+    assert.ok(T[code].plugin_off.indexOf("GRAFYLA START") > T[code].plugin_off.indexOf("Grafyla"), `${code}: the plugin first, then the block`);
+    assert.ok(T[code].need[1].includes("Claude") && T[code].need[1].includes("GitHub"), `${code}: «Before you start» says Claude needs no GitHub`);
+  }
+  const rows = Object.entries(DATA.platforms).filter(([, row]) => row.plugin);
+  assert.deepEqual(rows.map(([k]) => k), ["claude"], "the plugin's road is Claude's");
+  for (const [k, row] of rows) {
+    const lines = pasteText(DATA, k);
+    assert.equal(lines, row.lines.replace(/^\n+|\n+$/g, ""));
+    assert.ok(lines.startsWith("GRAFYLA START. For the user:") && lastLine(lines) === "GRAFYLA END.", `${k}: the block, from GRAFYLA START to GRAFYLA END`);
+    assert.equal(lines.split("\n").filter((l) => /^[1-5]\. /.test(l)).length, 5, `${k}: five numbered lines inside the block`);
+    assert.ok(length(lines) <= row.limit, `${k}: the lines fit the field`);
+    assert.ok(!MARK_RE.test(lastLine(lines)), `${k}: the lines carry no mark`);
+  }
+  for (const [k, row] of Object.entries(DATA.platforms)) if (!row.plugin) assert.equal(pasteText(DATA, k), fieldText(DATA, k), k);
 });
 
 // What the page says of the text of step 1 is said where that text is still below, in every language.
@@ -351,10 +400,13 @@ test("step 1 says, for every AI: the instructions field, not a chat, and save �
     assert.ok(T[code].step1.includes(notChat[code]), `${code}: not a chat`);
     for (const w of save[code]) assert.ok(T[code].paste("L", "W", 1, true).includes(w), `${code}: «${w}»`);
   }
+  // Claude — in the browser, where the plugin is added too (the owner's screens of claude.ai in Safari, 28 and
+  // 29.11.2026: «Настройки» → «Ваш Claude» → «Инструкции»; Settings → Your Claude → Instructions); the lines go at
+  // the very top, and the field is saved — its button on claude.ai was not seen, so the path says «save» in words.
   const claude = PLACES["Claude: Settings, Your Claude, Instructions"];
-  assert.ok(claude.ru.includes("«Профиль» → «Инструкции»") && claude.ru.includes("✓"), "Claude, ru: the owner's screens");
-  assert.ok(claude.en.includes("Profile → Instructions") && claude.en.includes("✓"), "Claude, en: the same steps");
-  assert.ok(claude.he.includes("הפרופיל ← ההוראות") && claude.he.includes("✓"), "Claude, he: the same steps");
+  assert.ok(claude.ru.includes("claude.ai в браузере") && claude.ru.includes("«Ваш Claude» → «Инструкции» → вставьте строки в самое начало → сохраните"), "Claude, ru");
+  assert.ok(claude.en.includes("claude.ai in your browser") && claude.en.includes("Settings → Your Claude → Instructions → paste the lines at the very top → save"), "Claude, en");
+  assert.ok(claude.he.includes("claude.ai בדפדפן") && claude.he.includes("«Your Claude» ← «Instructions» ← הדביקו את השורות בראש השדה ← שמרו"), "Claude, he");
   // ChatGPT — the owner's screen and words of 26.11.2026: scroll down «Персонализация» to «Пользовательские инструкции»,
   // then «Редактировать» by «ChatGPT»; no word of the row beside it.
   const chatgpt = PLACES["chatgpt.com in your browser: the menu under your name, Personalization"];
@@ -368,7 +420,7 @@ test("step 1 says, for every AI: the instructions field, not a chat, and save �
   assert.ok(grok.en.includes("Personalize Grok → Instructions") && grok.en.includes("✓"), "Grok, en: the same steps");
   assert.ok(grok.he.includes("התאמה אישית של Grok ← ההוראות") && grok.he.includes("✓"), "Grok, he: the same steps");
   for (const [words, path] of Object.entries(PLACES)) {
-    for (const code of LANGS) assert.ok(/Save|Сохранить|✓/.test(path[code]), `${words}, ${code}: the path ends with saving`);
+    for (const code of LANGS) assert.ok(/Save|Сохранить|✓|→ save$|→ сохраните$|← שמרו$/.test(path[code]), `${words}, ${code}: the path ends with saving`);
   }
   const lead = { en: "Where it is: ", ru: "Где это поле: ", he: "איפה השדה: " };
   for (const code of LANGS) assert.ok(T[code].where_one("X").startsWith(lead[code]), `${code}: the path is a hint`);

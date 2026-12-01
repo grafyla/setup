@@ -19,9 +19,10 @@ no sign-in, nothing kept.
   (`field` of the platform table — one place on every platform from v0.1.15, the field for every chat) is said in
   Russian and Hebrew as a path through the menus (`PLACES`), the buttons named as the screen shows them: ChatGPT in the
   browser by the owner's own screens (Safari on an iPhone, Russian interface, 19.11.2026) — his name at the foot of the
-  side menu, «Персонализация», «Пользовательские инструкции», scrolled down to it, by «ChatGPT», «Редактировать»; Claude by the English names of
-  Anthropic's help («Settings», «Your Claude», «Instructions», read 19.11.2026) in both — its interface in Russian or
-  Hebrew was not seen; Hebrew names ChatGPT's English buttons; Grok's app is said in words. English keeps the release's
+  side menu, «Персонализация», «Пользовательские инструкции», scrolled down to it, by «ChatGPT», «Редактировать»; Claude in
+  the browser, where its plugin is added too, by the owner's screens of claude.ai in Safari (Russian 28.11.2026, English
+  29.11.2026) — «Настройки», «Ваш Claude», «Инструкции», the field saved in words, its button there not seen; Hebrew
+  names Claude's English buttons; Grok's app is said in words. English keeps the release's
   words, held to the Issue. A link in a sentence is written `[words](address)` and drawn by `app.js` (`rich`): the
   words as text, the address https only — three of them, GitHub's and Notion's sign-up and GitHub's «new repository».
   In Hebrew each run of Latin words is an isolate (FSI … PDI, `app.js`, `isolate`), a short one with its spaces
@@ -33,7 +34,8 @@ no sign-in, nothing kept.
 - `data.js` — written by `write.py` from a published release; never edited by hand.
 - `write.py` — writes `data.js`: `python3.12 page/write.py --release <checkout of grafyla/releases at a tag>`.
   It imports that release's `engine.setup.setup` and takes from it the one text, the installable rows of the platform
-  table (with the line `setup` writes for each), the grammar lines, the messages, the limits; from the Python that runs
+  table (with the line `setup` writes for each, and, where a row names a `plugin` — Claude, from v0.1.26 —, the
+  repository it is added from and the lines its field takes, `setup.plugin_text`), the grammar lines, the messages, the limits; from the Python that runs
   it — the Unicode tables `setup.name_ok` and C5 read, and the time zones `setup` accepts on that machine (without
   `Etc/`; a machine whose tzdata also holds the old aliases, as GitHub's runner does — «America/Buenos_Aires» —, has
   setup take those too, and the page does not offer them: `--check` says so in a NOTE). Run it with
@@ -59,6 +61,17 @@ beta, and what is not known yet, is the site's too: the page is written once for
 names the AI only — the minimum plan is said once, under «Before you start». Russian and Hebrew are read by a second reader; Hebrew still waits
 for a native speaker. Where the text carries its mark (`TEXT MARK 2.`, from v0.1.14), the page asks her to keep that
 last line; a text without it — v0.1.13 — ends with the words that release's Issue named.
+
+**Claude's road** (the owner's word, 30.11.2026: «в зависимости от выбора человека какой ИИ он использует и дорога
+должна быть разной»): on a platform whose row names a plugin the one text comes inside the Grafyla plugin, added from
+`grafyla/plugin` with no GitHub account or connector (his run of 30.11.2026, the connector off). The output there says
+the plugin and Notion first — «Create and edit files» on, the plugin added and synced, Notion connected —, then the
+lines for the top of the field, above her own instructions, which stay (no copying them out, no last line of a mark:
+the block carries none, it runs from «GRAFYLA START» to «GRAFYLA END» — engine v0.1.26, brainstorm №9), why they are
+there and what Claude says if the rules cannot be opened, how to turn Grafyla off — the plugin first, then the block —,
+then the first message. Where Claude's Russian interface was not
+seen — «Add marketplace», «Add from a repository», «Sync», «Connect», «Continue» — the page names the English and says
+so. `page/test/page.test.js` holds its order and words; parity holds the lines byte for byte (`setup.plugin_text`).
 
 **Its order** is not the Issue's, on purpose (the owner's word, 26.11.2026): once she has copied a text she goes to her
 AI and may not come back, so whatever she is to read comes before the box it is about, and nothing after the last box.
@@ -90,9 +103,11 @@ the address the rules give her AI from v0.1.15 (INSTALL-12), and the origin `cou
 takes lines from that origin only once it is deployed with that file: until then it refuses them (403), and the page,
 which never waits for the answer, still says the line was sent. «Enforce HTTPS» is on: the plain http address leads to
 https, and without https the page has no fingerprints and the counter would refuse its origin. What `main` holds is
-what people get — at once, so two things come before a merge here: the release the page names is tagged in
-`grafyla/releases`, and the branch `stable` there is on a release whose index that text can read (the text she pastes
-sends her AI to `rules-index.md` at `stable`; with no such branch her AI says the rules are unavailable): `data.js` is v0.1.25's, written again by `write.py`
+what people get — at once, so three things come before a merge here: the release the page names is tagged in
+`grafyla/releases`; the branch `stable` there is on a release whose index that text can read (the text she pastes
+sends her AI to `rules-index.md` at `stable`; with no such branch her AI says the rules are unavailable); and the `main`
+of `grafyla/plugin` is the build of that release, since the block Claude takes leans on the rules in the plugin (from
+v0.1.26, CORE-16 knows the block; an older plugin says nothing when it is missing): `data.js` is v0.1.26's, written again by `write.py`
 with each release the page follows. `.nojekyll` keeps GitHub from building the folder. Until 23.11.2026 the page's
 address was `https://garik98129.github.io/memory-engine-install/page/`; GitHub Pages does not lead from an old address
 to a new one.
@@ -100,12 +115,13 @@ to a new one.
 ---
 
 **Страница настройки.** Путь без личной копии: страница прямо в браузере телефона собирает из семи ответов то же, что
-даёт Issue полного пути, — общий текст для вставки, первое сообщение с личной частью и проверку подключений. Три языка: русский, английский, иврит. Ничего не хранит. Одну строку в счётчик отправляет
+даёт Issue полного пути, — текст для вставки (у Claude — блок строк к плагину), первое сообщение с личной частью и проверку подключений. Три языка: русский, английский, иврит. Ничего не хранит. Одну строку в счётчик отправляет
 только по нажатию «Собрать и сообщить создателю Grafyla», после того как тексты собраны; день к строке ставит сам счётчик. Тексты
 сверяются с движком байт в байт тестом `test:parity`. По-русски и на иврите место для текста показано путём по меню со
 стрелками: кнопки ChatGPT — так, как они написаны на экране (по скриншотам владельца с chatgpt.com в Safari, русский
-интерфейс), кнопки Claude — английскими названиями из справки Anthropic. Страница опубликована на GitHub Pages по
-адресу `https://setup.grafyla.com/page/`; данные собраны из выпуска `v0.1.25`. Порядок блоков — не как в Issue (слово владельца
+интерфейс), кнопки Claude по-русски — так, как они на экране claude.ai (по скриншотам владельца 28 и 29.11), а те, что
+в русском интерфейсе не видели, и все на иврите — английскими названиями. Страница опубликована на GitHub Pages по
+адресу `https://setup.grafyla.com/page/`; данные собраны из выпуска `v0.1.26`. Порядок блоков — не как в Issue (слово владельца
 26.11.2026): скопировав текст, человек уходит в свой ИИ и может не вернуться, поэтому всё, что нужно прочесть, стоит
 до окошка, к которому относится, а после последнего окошка ничего нет. И только то, что нужно для настройки (слово
 владельца 26.11.2026): как устроена Grafyla, кто что видит (GitHub, Cloudflare, счётчик) и что умеет каждая платформа —

@@ -111,11 +111,17 @@ def data(release: Path) -> dict:
             "unknown": row.get("unknown", ""), "limit": setup.field_limit(row, floor), "works": setup._works(row),
             # the one text's addendum, set before its mark on this platform (setup.field_text, from text mark 8)
             "addendum": row.get("addendum") is True,
+            # where the one text comes inside a plugin (Claude, from v0.1.26): the repository it is added from, and
+            # the lines the field takes at its top instead (setup.plugin_text); a release before has neither
+            "plugin": row.get("plugin", ""),
+            "lines": setup.plugin_text(row) if hasattr(setup, "plugin_text") else "",
         }
     for key, row in platforms.items():
-        field = setup.field_text(row=table[key])
+        field = row["lines"] or setup.field_text(row=table[key])
         if len(field.encode("utf-16-le")) // 2 > row["limit"]:
             raise SystemExit(f"the text does not fit {key}'s field: setup.prepare would refuse it")
+        if bool(row["plugin"]) != bool(row["lines"]):
+            raise SystemExit(f"{key}: a plugin with no lines for its field, or lines with no plugin")
     for code in LANGUAGES:
         if len(code) > setup.LANGUAGE_MAX or not re.fullmatch(r"[a-z]{2,3}(-[A-Za-z]{2,8})*", code):
             raise SystemExit(f"LANGUAGES: {code!r} is not a code without digits that setup takes")
