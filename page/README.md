@@ -103,9 +103,11 @@ the address the rules give her AI from v0.1.15 (INSTALL-12), and the origin `cou
 takes lines from that origin only once it is deployed with that file: until then it refuses them (403), and the page,
 which never waits for the answer, still says the line was sent. «Enforce HTTPS» is on: the plain http address leads to
 https, and without https the page has no fingerprints and the counter would refuse its origin. What `main` holds is
-what people get — at once, so two things come before a merge here: the release the page names is tagged in
-`grafyla/releases`, and the branch `stable` there is on a release whose index that text can read (the text she pastes
-sends her AI to `rules-index.md` at `stable`; with no such branch her AI says the rules are unavailable): `data.js` is v0.1.25's, written again by `write.py`
+what people get — at once, so three things come before a merge here: the release the page names is tagged in
+`grafyla/releases`; the branch `stable` there is on a release whose index that text can read (the text she pastes
+sends her AI to `rules-index.md` at `stable`; with no such branch her AI says the rules are unavailable); and the `main`
+of `grafyla/plugin` is the build of that release, since the block Claude takes leans on the rules in the plugin (from
+v0.1.26, CORE-16 knows the block; an older plugin says nothing when it is missing): `data.js` is v0.1.26's, written again by `write.py`
 with each release the page follows. `.nojekyll` keeps GitHub from building the folder. Until 23.11.2026 the page's
 address was `https://garik98129.github.io/memory-engine-install/page/`; GitHub Pages does not lead from an old address
 to a new one.
@@ -113,12 +115,13 @@ to a new one.
 ---
 
 **Страница настройки.** Путь без личной копии: страница прямо в браузере телефона собирает из семи ответов то же, что
-даёт Issue полного пути, — общий текст для вставки, первое сообщение с личной частью и проверку подключений. Три языка: русский, английский, иврит. Ничего не хранит. Одну строку в счётчик отправляет
+даёт Issue полного пути, — текст для вставки (у Claude — блок строк к плагину), первое сообщение с личной частью и проверку подключений. Три языка: русский, английский, иврит. Ничего не хранит. Одну строку в счётчик отправляет
 только по нажатию «Собрать и сообщить создателю Grafyla», после того как тексты собраны; день к строке ставит сам счётчик. Тексты
 сверяются с движком байт в байт тестом `test:parity`. По-русски и на иврите место для текста показано путём по меню со
 стрелками: кнопки ChatGPT — так, как они написаны на экране (по скриншотам владельца с chatgpt.com в Safari, русский
-интерфейс), кнопки Claude — английскими названиями из справки Anthropic. Страница опубликована на GitHub Pages по
-адресу `https://setup.grafyla.com/page/`; данные собраны из выпуска `v0.1.25`. Порядок блоков — не как в Issue (слово владельца
+интерфейс), кнопки Claude по-русски — так, как они на экране claude.ai (по скриншотам владельца 28 и 29.11), а те, что
+в русском интерфейсе не видели, и все на иврите — английскими названиями. Страница опубликована на GitHub Pages по
+адресу `https://setup.grafyla.com/page/`; данные собраны из выпуска `v0.1.26`. Порядок блоков — не как в Issue (слово владельца
 26.11.2026): скопировав текст, человек уходит в свой ИИ и может не вернуться, поэтому всё, что нужно прочесть, стоит
 до окошка, к которому относится, а после последнего окошка ничего нет. И только то, что нужно для настройки (слово
 владельца 26.11.2026): как устроена Grafyla, кто что видит (GitHub, Cloudflare, счётчик) и что умеет каждая платформа —
