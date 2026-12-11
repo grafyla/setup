@@ -6,10 +6,10 @@ message with her part, what works on her AI — from her seven answers. English,
 no sign-in, nothing kept.
 
 **Files.**
-- `index.html`, `main.js`, `app.js`, `style.css` — the page: the question what she comes for (her first setup, a change of
-  her settings, another AI), the seven answers from lists — her AI, her language, up to three other languages, her
-  country, her time zone, the grammar — and her name typed; two buttons of the same size and look, «Build and tell
-  Grafyla's creator» and «Build without sending»; a change of settings has one, «Build», and sends nothing.
+- `index.html`, `main.js`, `app.js`, `style.css` — the page: the question what she wants to do («First setup», «Change my settings», «Switch to another AI» — the last is handled as a
+  first setup), the seven answers from lists — her AI, her language, up to three other languages, her
+  country, her time zone, the grammar — and her name typed; two buttons of the same size and look, «Make my texts and tell
+  Grafyla's author» and «Make my texts, send nothing»; a change of settings has one, «Make my texts», and sends nothing.
 - `build.js` — what she gets, built from her answers: `setup.build`'s user's part, `setup.first_message`, the one text,
   the fingerprints of `field_issue.marker` — of the text, and of her part without its outer line breaks, as
   `setup_run.open_issue` gives them — kept in the page as comments, unseen; the counter's line. Pure: the page
@@ -30,7 +30,7 @@ no sign-in, nothing kept.
   is left as it is.
 - `done.html`, `done.js` — the page «it worked»: her AI's last message of setup links to it (INSTALL-12, from
   v0.1.14; at this address from v0.1.15), and her AI never opens it itself: `done.html?p=<her AI>&l=<her language>&c=<her country>`. One line goes only
-  when she presses «Tell Grafyla's creator it worked», once: her answer outlives a change of language (`ended`).
+  when she presses «Tell Grafyla's author it worked», once: her answer outlives a change of language (`ended`).
 - `data.js` — written by `write.py` from a published release; never edited by hand.
 - `write.py` — writes `data.js`: `python3.12 page/write.py --release <checkout of grafyla/releases at a tag>`.
   It imports that release's `engine.setup.setup` and takes from it the one text, the installable rows of the platform
@@ -43,11 +43,11 @@ no sign-in, nothing kept.
   `--check` compares `data.js` with what the release writes.
 
 **The line it sends** (counter/README.md): `{"e": "start", "p": …, "l": …, "c": …, "t": 0}` — only from a press of
-«Build and tell Grafyla's creator», after the texts are built and shown, by `fetch(…, {method: "POST", keepalive: true})` as an
+«Make my texts and tell Grafyla's author», after the texts are built and shown, by `fetch(…, {method: "POST", keepalive: true})` as an
 ordinary CORS request, never waited on; one line from the page, however often she presses. The line has no day: the
 counter puts the day, in UTC, on which it takes the line, and the pages say so. Opening «it worked» from her AI's link
 hands GitHub that link, with her AI, language and country in it, as any visit does: the page says «nothing reaches the
-creator unless you press», not «nothing is sent». `?test=1` on the page's
+author unless you press», not «nothing is sent». `?test=1` on the page's
 address marks a run as a test (`t: 1`, counted apart): the owner's own runs carry it, and anyone can set it, so in the
 numbers it means «marked as a test», not «the owner's run». Both pages load nothing but their own files and may
 connect to the counter alone (a Content-Security-Policy in each).
@@ -69,7 +69,9 @@ the plugin and Notion first — «Create and edit files» on, the plugin added a
 lines for the top of the field, above her own instructions, which stay (no copying them out, no last line of a mark:
 the block carries none, it runs from «GRAFYLA START» to «GRAFYLA END» — engine v0.1.26, brainstorm №9), why they are
 there and what Claude says if the rules cannot be opened, how to turn Grafyla off — the plugin first, then the block —,
-then the first message. Where Claude's Russian interface was not
+then the first message. A short bold line over the paste says what to do with the field: on Claude «add at the top, do not replace»
+(`paste_lines_lead`), on ChatGPT and Grok «replace everything» (`paste_lead`), whose text begins with copying her own
+instructions out and only then erasing. Where Claude's Russian interface was not
 seen — «Add marketplace», «Add from a repository», «Sync», «Connect», «Continue» — the page names the English and says
 so. `page/test/page.test.js` holds its order and words; parity holds the lines byte for byte (`setup.plugin_text`).
 
@@ -118,7 +120,7 @@ to a new one.
 
 **Страница настройки.** Путь без личной копии: страница прямо в браузере телефона собирает из семи ответов то же, что
 даёт Issue полного пути, — текст для вставки (у Claude — блок строк к плагину), первое сообщение с личной частью и проверку подключений. Три языка: русский, английский, иврит. Ничего не хранит. Одну строку в счётчик отправляет
-только по нажатию «Собрать и сообщить создателю Grafyla», после того как тексты собраны; день к строке ставит сам счётчик. Тексты
+только по нажатию «Подготовить тексты и сообщить автору Grafyla», после того как тексты собраны; день к строке ставит сам счётчик. Тексты
 сверяются с движком байт в байт тестом `test:parity`. По-русски и на иврите место для текста показано путём по меню со
 стрелками: кнопки ChatGPT — так, как они написаны на экране (по скриншотам владельца с chatgpt.com в Safari, русский
 интерфейс), кнопки Claude по-русски — так, как они на экране claude.ai (по скриншотам владельца 28 и 29.11), а те, что
