@@ -4,7 +4,7 @@ A small Worker on Cloudflare with a D1 base (memory-engine, `docs/DESIGN_PHASE3.
 It counts setups people choose to report, and nothing of a person.
 
 **What it keeps.** Two tables (`schema.sql`). `counts`: the UTC day, the event (`start` — she pressed
-«Build and tell Grafyla's creator» on the setup page; `done` — she pressed «Tell Grafyla's creator it worked» on
+«Make my texts and tell Grafyla's author» on the setup page; `done` — she pressed «Tell Grafyla's author it worked» on
 the page her AI's last message of setup links to), her AI, her language's primary code (`pt` for
 `pt-BR`) and her country as she answered them, a mark «test» — anyone can set it, so it says «marked as a test», not «the owner's run» —, and a count. `days`:
 each day's total, held below the ceiling. No name, no address, no header, no cookie, no time finer than

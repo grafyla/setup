@@ -1,5 +1,5 @@
 // The setup page in the browser (the engine's docs/DESIGN_PHASE3.md §5a). It builds the texts from her answers
-// with build.js and shows them; it sends one line to the counter only when she presses «Build and tell Grafyla's creator»,
+// with build.js and shows them; it sends one line to the counter only when she presses «Make my texts and tell Grafyla's author»,
 // after the texts are built, and never waits on the answer (counter/README.md, «What the page must do»).
 
 import { DATA } from "./data.js";
@@ -314,6 +314,7 @@ function installOutput(t, a, field, p) {
       el("p", { text: t.plugin_google }),
       el("h3", { text: t.step1_h }),
       el("p", { text: `${t.step1} ${where}` }),
+      el("p", { class: "lead", text: t.paste_lines_lead }),
       el("p", { text: t.paste_lines }),
       el("p", { text: t.plugin_why }),
       el("p", { text: t.plugin_off }),
@@ -337,6 +338,7 @@ function installOutput(t, a, field, p) {
     el("p", { rich: t.check(DATA.manifests) }),
     el("h3", { text: t.step1_h }),
     el("p", { text: `${t.step1} ${where}` }),
+    el("p", { class: "lead", text: t.paste_lead }),
     el("p", { text: t.paste(lastLine(field), lastWords(field), length(field), MARK_RE.test(lastLine(field))) }),
     copyBox(field, t),
     el("h3", { text: t.step2_h }),

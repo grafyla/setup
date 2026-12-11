@@ -28,6 +28,7 @@ button.build:disabled { opacity: 0.5; }
 pre { white-space: pre-wrap; word-break: break-word; background: var(--box); border: 1px solid var(--line); border-radius: 8px; padding: 12px; padding-top: 44px; font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; max-height: 22rem; overflow: auto; text-align: left; }
 button.copy { position: absolute; top: 8px; inset-inline-end: 8px; font: inherit; font-size: 0.9rem; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--bg); color: var(--accent); }
 .plan { font-weight: 600; }
+.lead { font-weight: 700; margin-bottom: 2px; }
 .sent { color: var(--muted); font-size: 0.9rem; }
 a { color: var(--accent); }
 footer { margin-top: 2.5rem; border-top: 1px solid var(--line); }

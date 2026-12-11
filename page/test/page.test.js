@@ -134,7 +134,7 @@ test("the page shows what she gets with nothing after the last box: the two text
   const app = source("app.js");
   const out = app.slice(app.indexOf("function installOutput("), app.indexOf("function settingsOutput("));
   const order = ["t.out_h", "t.two_texts", "t.english", "t.check_h",
-    "t.check(DATA.manifests)", "t.step1_h", "`${t.step1} ${where}`", "t.paste(", "copyBox(field, t)", "t.step2_h", "t.after }",
+    "t.check(DATA.manifests)", "t.step1_h", "`${t.step1} ${where}`", "t.paste_lead", "t.paste(", "copyBox(field, t)", "t.step2_h", "t.after }",
     "t.old }", "t.box2 }", "t.step2 }", "copyBox(firstMessage(p), t)"];
   let at = out.indexOf("return [");
   for (const piece of order) {
@@ -155,7 +155,7 @@ test("on Claude: the plugin and Notion first, then the lines at the top, her own
   const branch = app.slice(app.indexOf("if (row.plugin) {"), app.indexOf("return [", app.indexOf("if (row.plugin) {") + 30));
   const order = ["t.out_h", "t.two_texts", "t.english", "t.plugin_h", "t.plugin_intro", "t.plugin_files",
     "t.plugin_add(row.plugin)", "t.plugin_notion", "t.plugin_google", "t.step1_h", "`${t.step1} ${where}`",
-    "t.paste_lines", "t.plugin_why", "t.plugin_off", "copyBox(field, t)", "t.step2_h", "t.after }", "t.box2 }", "t.step2 }", "copyBox(firstMessage(p), t)"];
+    "t.paste_lines_lead", "t.paste_lines }", "t.plugin_why", "t.plugin_off", "copyBox(field, t)", "t.step2_h", "t.after }", "t.box2 }", "t.step2 }", "copyBox(firstMessage(p), t)"];
   let at = branch.indexOf("return [");
   for (const piece of order) {
     const next = branch.indexOf(piece, at);
@@ -166,11 +166,11 @@ test("on Claude: the plugin and Notion first, then the lines at the top, her own
   assert.equal(branch.slice(at + "copyBox(firstMessage(p), t)".length, end).replace(/[\s,]/g, ""), "", "Claude: nothing after the last box");
   for (const gone of ["t.check(", "t.paste(", "t.old"]) assert.ok(!branch.includes(gone), `Claude: no «${gone}» — no GitHub, no copying her instructions out`);
   const words = {
-    en: { intro: ["no GitHub account and no GitHub connection", "only Notion"], add: ["Sync automatically", "«Added»"], lines: ["very top", "stay below them", "delete nothing", "save", "«GRAFYLA START»", "«GRAFYLA END»"],
+    en: { intro: ["no GitHub account and no GitHub connection", "only Notion"], add: ["Sync automatically", "«Added»"], lines: ["very top", "your own instructions stay below", "Do not delete or move anything", "save", "«GRAFYLA START»", "«GRAFYLA END»"],
           why: ["safeguard, not a fault", "mail, calendar, Notion or money"], off: ["first remove the Grafyla plugin", "then delete the block"] },
-    ru: { intro: ["ни учётная запись на GitHub, ни подключение GitHub", "только Notion"], add: ["Sync automatically", "«Добавлено»"], lines: ["в самое начало", "остаются ниже", "ничего не удаляйте", "сохраните", "«GRAFYLA START»", "«GRAFYLA END»"],
+    ru: { intro: ["аккаунт на GitHub и подключение GitHub не нужны", "только Notion"], add: ["Sync automatically", "«Добавлено»"], lines: ["в самое начало", "останутся ниже", "Ничего не удаляйте", "сохраните", "«GRAFYLA START»", "«GRAFYLA END»"],
           why: ["защита, а не поломка", "почту, календарь, Notion и деньги"], off: ["сначала удалите плагин Grafyla", "потом сотрите из инструкций блок"] },
-    he: { intro: ["לא צריך חשבון ב-GitHub", "רק Notion"], add: ["Sync automatically", "«Added»"], lines: ["לראש השדה", "נשארות מתחתיהן", "אל תמחקו", "שמרו", "«GRAFYLA START»", "«GRAFYLA END»"],
+    he: { intro: ["לא צריך חשבון ב-GitHub", "רק Notion"], add: ["Sync automatically", "«Added»"], lines: ["בראש השדה", "יישארו מתחתיהן", "אל תמחקו", "שמרו", "«GRAFYLA START»", "«GRAFYLA END»"],
           why: ["זו הגנה, לא תקלה", "במייל, ביומן, ב-Notion ובכסף"], off: ["קודם הסירו את התוסף", "מחקו מההוראות את הבלוק"] },
   };
   for (const code of LANGS) {
@@ -343,20 +343,20 @@ test("the page says what the line holds beside each button that sends it, and no
     }
   }
   assert.ok(T.ru.buttons_note.includes("без имени") && T.ru.done_text.includes("без имени"), "ru: with no name");
-  assert.ok(T.en.done_text.includes("Nothing reaches the creator unless you press the button"),
+  assert.ok(T.en.done_text.includes("Nothing reaches the author unless you press the button"),
     "opening the page sends its address to GitHub: «nothing is sent» would say more than is true");
 });
 
 // What the cut must not lose (Tolik's note on #13): the words a setup needs, held by their words, not by the call.
 test("the words a setup needs stay: not back into the field, the last line, Notion not seen, how long, stop and resume, old instructions", () => {
   const need = {
-    en: { paste: ["Do not put them back into the instructions field you copied them from", "Check that its last line came in too", "keep it"],
-          after: ["If it says it cannot see your Notion, check the connection and send the same message again", "send your AI the same first message again — it will not ask what you have already answered", "about 20–30 minutes", "you can skip each one"],
+    en: { paste: ["Do not put them back into the instructions field", "Make sure the last line was pasted too", "Keep it"],
+          after: ["If it says it cannot see your Notion, check the connection and send the same message again", "send your AI the same first message again: it will not ask about what you have already answered", "about 20 to 30 minutes", "you can skip any of them"],
           old: ["My old instructions"] },
-    ru: { paste: ["Не возвращайте их в поле инструкций, откуда скопировали", "Проверьте, что вошла и его последняя строка", "не удаляйте её"],
-          after: ["не видит ваш Notion, проверьте подключение и отправьте то же сообщение снова", "отправьте ИИ то же первое сообщение ещё раз — уже отвеченное он не спросит", "примерно 20–30 минут", "каждый можно пропустить"],
+    ru: { paste: ["Обратно в поле инструкций их не возвращайте", "Проверьте, что вставилась и последняя строка", "Не удаляйте её"],
+          after: ["не видит ваш Notion, проверьте подключение и отправьте то же сообщение снова", "отправьте ИИ то же первое сообщение ещё раз: о том, на что вы уже ответили, спрашивать не будет", "примерно 20–30 минут", "любой можно пропустить"],
           old: ["Мои старые инструкции"] },
-    he: { paste: ["אל תחזירו אותן לשדה ההוראות שממנו העתקתם", "בדקו שגם השורה האחרונה שלו נכנסה", "השאירו אותה"],
+    he: { paste: ["אל תחזירו אותן לשדה ההוראות", "ודאו שגם השורה האחרונה הודבקה", "השאירו אותה"],
           after: ["לא רואה את ה-Notion שלכם, בדקו את החיבור ושלחו שוב את אותה הודעה", "שלחו ל-AI שוב את אותה הודעה ראשונה", "בערך 20–30 דקות", "אפשר לדלג על כל אחת"],
           old: ["ההוראות הישנות שלי"] },
   };
@@ -394,8 +394,8 @@ test("the AI menu shows the AI's name only, the page says nothing of beta; «Bef
 // Where the text goes, for every AI (the owner's word, 26.11.2026): the field for standing instructions, not a chat,
 // and saved — by «Save» or the ✓ at the top; the path for the chosen AI is a hint under it.
 test("step 1 says, for every AI: the instructions field, not a chat, and save — with «Save» or the ✓", () => {
-  const notChat = { en: "not into a chat", ru: "не в чат", he: "לא בצ'אט" };
-  const save = { en: ["be sure to save", "✓"], ru: ["обязательно сохраните", "✓"], he: ["והקפידו לשמור", "✓"] };
+  const notChat = { en: "Not into a chat", ru: "Не в чат", he: "לא בצ'אט" };
+  const save = { en: ["Be sure to save", "✓"], ru: ["Обязательно сохраните", "✓"], he: ["הקפידו לשמור", "✓"] };
   for (const code of LANGS) {
     assert.ok(T[code].step1.includes(notChat[code]), `${code}: not a chat`);
     for (const w of save[code]) assert.ok(T[code].paste("L", "W", 1, true).includes(w), `${code}: «${w}»`);
