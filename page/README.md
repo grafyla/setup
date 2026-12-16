@@ -111,8 +111,12 @@ what people get — at once, so three things come before a merge here: the relea
 `grafyla/releases`; the branch `stable` there is on a release whose index that text can read (the text she pastes
 sends her AI to `rules-index.md` at `stable`; with no such branch her AI says the rules are unavailable); and the `main`
 of `grafyla/plugin` is the build of that release, since the block Claude takes leans on the rules in the plugin (from
-v0.1.26, CORE-16 knows the block; an older plugin says nothing when it is missing): `data.js` is v0.1.26's, written again by `write.py`
-with each release the page follows. `.nojekyll` keeps GitHub from building the folder. Until 23.11.2026 the page's
+v0.1.26, CORE-16 knows the block; an older plugin says nothing when it is missing). `data.js` is what `write.py` writes
+from the release it names (`DATA.release`). Whoever brings `stable` to a new release writes the page from that release in
+the same round — `write.py --release` at its tag, then a pull request here, merged once the three things above hold — so that
+the page does not stay behind `stable`: CORE-16 tells a person whose instructions hold an older text that «if that page still
+shows the text the user has, the new one reaches it within about a week», and a page left behind breaks that. Nothing
+checks it yet; it is a step of the release round, not a check. `.nojekyll` keeps GitHub from building the folder. Until 23.11.2026 the page's
 address was `https://garik98129.github.io/memory-engine-install/page/`; GitHub Pages does not lead from an old address
 to a new one.
 
@@ -125,7 +129,8 @@ to a new one.
 стрелками: кнопки ChatGPT — так, как они написаны на экране (по скриншотам владельца с chatgpt.com в Safari, русский
 интерфейс), кнопки Claude по-русски — так, как они на экране claude.ai (по скриншотам владельца 28 и 29.11), а те, что
 в русском интерфейсе не видели, и все на иврите — английскими названиями. Страница опубликована на GitHub Pages по
-адресу `https://setup.grafyla.com/page/`; данные собраны из выпуска `v0.1.26`. Порядок блоков — не как в Issue (слово владельца
+адресу `https://setup.grafyla.com/page/`; данные собраны из выпуска, который назван в `data.js` (`DATA.release`), и
+пишутся заново с каждым выпуском, дошедшим до `stable`. Порядок блоков — не как в Issue (слово владельца
 26.11.2026): скопировав текст, человек уходит в свой ИИ и может не вернуться, поэтому всё, что нужно прочесть, стоит
 до окошка, к которому относится, а после последнего окошка ничего нет. И только то, что нужно для настройки (слово
 владельца 26.11.2026): как устроена Grafyla, кто что видит (GitHub, Cloudflare, счётчик) и что умеет каждая платформа —
