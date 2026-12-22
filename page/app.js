@@ -1,5 +1,5 @@
 // The setup page in the browser (the engine's docs/DESIGN_PHASE3.md §5a). It builds the texts from her answers
-// with build.js and shows them; it sends one line to the counter only when she presses «Make my texts and tell Grafyla's author»,
+// with build.js and shows them; it sends one line to the counter only when she presses «Prepare the texts and tell Grafyla's author»,
 // after the texts are built, and never waits on the answer (counter/README.md, «What the page must do»).
 
 import { DATA } from "./data.js";
