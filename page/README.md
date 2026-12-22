@@ -8,8 +8,8 @@ no sign-in, nothing kept.
 **Files.**
 - `index.html`, `main.js`, `app.js`, `style.css` — the page: the question what she wants to do («First setup», «Change my settings», «Switch to another AI» — the last is handled as a
   first setup), the seven answers from lists — her AI, her language, up to three other languages, her
-  country, her time zone, the grammar — and her name typed; two buttons of the same size and look, «Make my texts and tell
-  Grafyla's author» and «Make my texts, send nothing»; a change of settings has one, «Make my texts», and sends nothing.
+  country, her time zone, the grammar — and her name typed; two buttons of the same size and look, «Prepare the texts and tell
+  Grafyla's author» and «Prepare the texts, send nothing»; a change of settings has one, «Prepare the texts», and sends nothing.
 - `build.js` — what she gets, built from her answers: `setup.build`'s user's part, `setup.first_message`, the one text,
   the fingerprints of `field_issue.marker` — of the text, and of her part without its outer line breaks, as
   `setup_run.open_issue` gives them — kept in the page as comments, unseen; the counter's line. Pure: the page
@@ -43,7 +43,7 @@ no sign-in, nothing kept.
   `--check` compares `data.js` with what the release writes.
 
 **The line it sends** (counter/README.md): `{"e": "start", "p": …, "l": …, "c": …, "t": 0}` — only from a press of
-«Make my texts and tell Grafyla's author», after the texts are built and shown, by `fetch(…, {method: "POST", keepalive: true})` as an
+«Prepare the texts and tell Grafyla's author», after the texts are built and shown, by `fetch(…, {method: "POST", keepalive: true})` as an
 ordinary CORS request, never waited on; one line from the page, however often she presses. The line has no day: the
 counter puts the day, in UTC, on which it takes the line, and the pages say so. Opening «it worked» from her AI's link
 hands GitHub that link, with her AI, language and country in it, as any visit does: the page says «nothing reaches the
